@@ -1,0 +1,53 @@
+name: Render bodysurfing v2 (3D)
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'projects/bodysurfing-v2/**'
+      - '.github/workflows/render-v2.yml'
+  workflow_dispatch:
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    defaults:
+      run:
+        working-directory: projects/bodysurfing-v2
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: projects/bodysurfing-v2/package-lock.json
+      - name: Install ffmpeg
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+      - name: npm ci
+        run: npm ci --no-audit --no-fund
+      - name: WebGL smoke test (still)
+        run: |
+          mkdir -p out
+          npx remotion still src/index.ts BodysurfingV2 out/smoke.png --frame=444 --gl=swangle
+          ls -la out/smoke.png
+      - name: Remotion render (video, WebGL via SwiftShader/ANGLE)
+        run: |
+          echo "nproc=$(nproc)"
+          time npx remotion render src/index.ts BodysurfingV2 out/video.mp4 \
+            --codec=h264 --crf=18 --pixel-format=yuv420p \
+            --concurrency=$(nproc) --gl=swangle --muted --timeout=120000
+      - name: Mux final audio
+        run: |
+          ffmpeg -y -v error -i out/video.mp4 -i public/mix_final.wav \
+            -map 0:v:0 -map 1:a:0 -vf "scale=in_range=pc:out_range=tv,format=yuv420p" -c:v libx264 -preset medium -crf 19 -color_range tv -r 30 \
+            -c:a aac -b:a 160k -ar 48000 -ac 2 -shortest -movflags +faststart out/bodysurfing_v2.mp4
+          ffprobe -v error -show_entries stream=codec_name,width,height,r_frame_rate,pix_fmt,sample_rate,channels -show_entries format=duration -of default=nw=1 out/bodysurfing_v2.mp4
+          ffmpeg -hide_banner -i out/bodysurfing_v2.mp4 -af volumedetect -vn -f null - 2>&1 | grep -E "mean_volume|max_volume"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bodysurfing_v2
+          path: |
+            projects/bodysurfing-v2/out/bodysurfing_v2.mp4
+            projects/bodysurfing-v2/out/smoke.png
+          if-no-files-found: error

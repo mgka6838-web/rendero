@@ -2,6 +2,9 @@ name: Render bodysurfing video
 on:
   push:
     branches: [main]
+    paths:
+      - 'projects/bodysurfing/**'
+      - '.github/workflows/render.yml'
   workflow_dispatch:
 jobs:
   render:
