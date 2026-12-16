@@ -32,7 +32,7 @@ jobs:
       - name: Mux final audio (pre-mixed, loudnormed voice + bed + sfx)
         run: |
           ffmpeg -y -v error -i out/video.mp4 -i public/mix_final.wav \
-            -map 0:v:0 -map 1:a:0 -c:v copy -c:a aac -b:a 160k -ar 48000 -ac 2 \
+            -map 0:v:0 -map 1:a:0 -vf "scale=in_range=pc:out_range=tv,format=yuv420p" -c:v libx264 -preset medium -crf 19 -color_range tv -c:a aac -b:a 160k -ar 48000 -ac 2 \
             -shortest -movflags +faststart out/bodysurfing_final.mp4
           ffprobe -v error -show_entries stream=codec_name,width,height,r_frame_rate,pix_fmt,sample_rate,channels -show_entries format=duration -of default=nw=1 out/bodysurfing_final.mp4
           ffmpeg -hide_banner -i out/bodysurfing_final.mp4 -af volumedetect -vn -f null - 2>&1 | grep -E "mean_volume|max_volume"
