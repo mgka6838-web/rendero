@@ -76,7 +76,7 @@ void main(){
   col += vec3(0.23,0.51,0.96)*line*0.11*uGrid;
   // energy pulse
   float pz = exp(-pow((vW.z - uPulseZ)/1.1, 2.0))*uPulseOn;
-  col += vec3(0.38,0.65,1.0)*pz*0.9 + vec3(0.85,0.3,0.6)*pz*0.12;
+  col += vec3(0.38,0.65,1.0)*pz*1.4 + vec3(0.85,0.3,0.6)*pz*0.12;
   float dist = length(cameraPosition - vW);
   float fog = smoothstep(uFogNear, uFogFar, dist);
   col = mix(col, vec3(0.059), fog);
@@ -156,7 +156,7 @@ void main(){
   float edge = 1.0 - smoothstep(0.0, 0.012, d);
   col += vec3(0.45,0.7,1.0)*edge*1.2;
   float pz = exp(-pow((vW.z - uPulseZ)/1.1, 2.0))*uPulseOn;
-  col += vec3(0.38,0.65,1.0)*pz*(1.0-d)*1.1;
+  col += vec3(0.38,0.65,1.0)*pz*(1.0-0.6*d)*2.0 + vec3(0.85,0.3,0.6)*pz*0.25*(1.0-d);
   // depth contour lines
   float ln = 1.0 - smoothstep(0.0, 0.03, abs(fract(vW.y/1.0)-0.5)*2.0 - 0.94);
   col += vec3(0.23,0.51,0.96)*0.0*ln;

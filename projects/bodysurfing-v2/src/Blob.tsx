@@ -222,7 +222,7 @@ const Eye: React.FC<{x: number; y: number; e: {len: number; rot: number; curve: 
 export const Blob: React.FC = () => {
   const frame = useCurrentFrame();
   const s = blobState(frame);
-  const ghosts = [6, 4, 2].map((k) => blobState(Math.max(0, frame - k)));
+  const ghosts = frame < 16 ? [] : [6, 4, 2].map((k) => blobState(frame - k));
   const ground = (st: ReturnType<typeof blobState>) => {
     // y-up unit shape -> screen, anchored on bottom so squash keeps feet on ground
     const scale = R * st.ent;

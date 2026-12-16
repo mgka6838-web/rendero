@@ -68,7 +68,7 @@ export const waveAt = (t: number): WaveP => {
     case 'B1': case 'B2':
       w.A = 1.9; w.S = 0.2; w.L = 2.6; w.zc = -9 + 2.6 * (t - S('B1').s); w.chop = 0.6;
       w.clip = 3.2;
-      if (sh.id === 'B2') { w.pulseZ = -12 + 5.5 * tau; w.pulseOn = Math.min(1, tau * 3); w.A = 1.6; w.zc = w.pulseZ; }
+      if (sh.id === 'B2') { w.pulseZ = -6.5 + 5.0 * tau; w.pulseOn = Math.min(1, tau * 4); w.A = 1.6; w.zc = w.pulseZ; }
       break;
     case 'C0': case 'C1':
       w.A = 0; w.sineA = 0.6; w.chop = 0.15; w.opacity = 0.5; w.grid = 0.4; w.clip = 2.8; break;
