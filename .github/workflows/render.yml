@@ -1,0 +1,43 @@
+name: Render bodysurfing video
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: projects/bodysurfing
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: projects/bodysurfing/package-lock.json
+      - name: Install system deps (ffmpeg + fonts/libs for headless Chrome)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+      - name: npm ci
+        run: npm ci --no-audit --no-fund
+      - name: Remotion render (video)
+        run: |
+          mkdir -p out
+          npx remotion render src/index.ts Bodysurfing out/video.mp4 \
+            --codec=h264 --crf=18 --pixel-format=yuv420p \
+            --concurrency=$(nproc) --gl=swangle --muted
+      - name: Mux final audio (pre-mixed, loudnormed voice + bed + sfx)
+        run: |
+          ffmpeg -y -v error -i out/video.mp4 -i public/mix_final.wav \
+            -map 0:v:0 -map 1:a:0 -c:v copy -c:a aac -b:a 160k -ar 48000 -ac 2 \
+            -shortest -movflags +faststart out/bodysurfing_final.mp4
+          ffprobe -v error -show_entries stream=codec_name,width,height,r_frame_rate,pix_fmt,sample_rate,channels -show_entries format=duration -of default=nw=1 out/bodysurfing_final.mp4
+          ffmpeg -hide_banner -i out/bodysurfing_final.mp4 -af volumedetect -vn -f null - 2>&1 | grep -E "mean_volume|max_volume"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bodysurfing_final
+          path: projects/bodysurfing/out/bodysurfing_final.mp4
+          if-no-files-found: error
