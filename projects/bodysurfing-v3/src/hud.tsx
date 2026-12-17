@@ -168,8 +168,8 @@ const buildIcon = (kind: string, color: string, s: number) => {
     const sh = new THREE.Mesh(new THREE.TorusGeometry(8 * s, 2.6 * s, 10, 24, Math.PI), solidMat('#cbd5e1', 0.25, 0.8)); sh.position.y = 5 * s; sh.name = 'shackle';
     g.add(body, sh);
   } else if (kind === 'warn') {
-    const tri = new THREE.Mesh(new THREE.CylinderGeometry(19 * s, 19 * s, 10 * s, 3), glowMat(color, 0.6)); tri.rotation.set(Math.PI / 2, 0, 0); tri.rotation.y = 0;
-    tri.rotateOnAxis(new THREE.Vector3(0, 1, 0), Math.PI / 2);
+    const tri = new THREE.Mesh(new THREE.CylinderGeometry(19 * s, 19 * s, 10 * s, 3), glowMat(color, 0.6)); tri.rotation.set(Math.PI / 2, 0, 0);
+    tri.rotateOnAxis(new THREE.Vector3(0, 1, 0), Math.PI); // apex up
     const bar = new THREE.Mesh(rbox(4 * s, 12 * s, 4 * s, 1.5), solidMat('#0f0f0f')); bar.position.set(0, 2 * s, 6 * s);
     const dt = new THREE.Mesh(SPH, solidMat('#0f0f0f')); dt.scale.setScalar(2.4 * s); dt.position.set(0, -8 * s, 6 * s);
     g.add(tri, bar, dt);
