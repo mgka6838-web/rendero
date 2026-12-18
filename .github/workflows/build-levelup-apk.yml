@@ -3,6 +3,8 @@ on:
   workflow_dispatch:
   push:
     paths: ['projects/level-up-apk/**', '.github/workflows/build-levelup-apk.yml']
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -18,3 +20,9 @@ jobs:
       - run: cp projects/level-up-apk/app/build/outputs/apk/release/app-release.apk LevelUp.apk
       - uses: actions/upload-artifact@v4
         with: { name: LevelUp-apk, path: LevelUp.apk }
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: levelup-v1.0
+          name: Level Up 1.0 (Android)
+          files: LevelUp.apk
+          make_latest: true
