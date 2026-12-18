@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Level Up: 56 Daily Missions</title>
+<meta name="claude:search" content="A private 8-week daily mission tracker for building social confidence. Each day has a mission, an end-result log and points that raise a level meter from 0 to 50. Similar to a habit tracker or CBT workbook for social anxiety.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef2f5;--card:#ffffff;--ink:#14232b;--mute:#5d707a;--line:#d5dfe5;--acc:#1f6f8b;--ok:#2e8b57;--gold:#c8891a;--on:#ffffff;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1a20;--card:#18262e;--ink:#e8f0f4;--mute:#93a7b2;--line:#2b3c46;--acc:#5bb4d1;--ok:#5ccf93;--gold:#e8b04a;--on:#0f1a20;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1a20;--card:#18262e;--ink:#e8f0f4;--mute:#93a7b2;--line:#2b3c46;--acc:#5bb4d1;--ok:#5ccf93;--gold:#e8b04a;--on:#0f1a20;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Outfit,system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.45}
+main{max-width:560px;margin:0 auto;padding:16px 16px 48px}
+h1{font-size:1.5rem;margin:8px 0 4px}
+.sub{color:var(--mute);margin:0 0 16px;font-size:.95rem}
+.meter{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
+.lvl{display:flex;align-items:baseline;gap:8px}
+.lvl b{font-size:3rem;line-height:1;color:var(--acc)}
+.lvl span{color:var(--mute)}
+.bar{height:12px;background:var(--line);border-radius:99px;overflow:hidden;margin:12px 0 8px}
+.bar i{display:block;height:100%;background:var(--acc);width:0;transition:width .4s}
+.row{display:flex;justify-content:space-between;color:var(--mute);font-size:.9rem;gap:8px}
+.title{font-weight:600;color:var(--ink)}
+.weeks{display:flex;gap:6px;overflow-x:auto;padding:4px 0 12px}
+.weeks button{flex:0 0 auto;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:8px 14px;font:inherit;cursor:pointer}
+.weeks button[aria-pressed="true"]{background:var(--acc);color:var(--on);border-color:var(--acc)}
+.goal{background:var(--card);border-left:4px solid var(--gold);border-radius:10px;padding:10px 14px;margin-bottom:12px;font-size:.95rem}
+.goal small{color:var(--mute);display:block}
+.day{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.day.full{border-color:var(--ok)}
+.day h2{font-size:1rem;margin:0 0 8px;display:flex;justify-content:space-between}
+.day h2 em{font-style:normal;color:var(--gold)}
+label.c{display:flex;gap:10px;align-items:flex-start;padding:6px 0;cursor:pointer}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--ok);flex:0 0 auto;margin-top:1px}
+.m{font-weight:600}
+.chips{display:flex;gap:6px;margin:8px 0}
+.chips button{flex:1;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:10px;padding:8px 4px;font:inherit;font-size:.85rem;cursor:pointer}
+.chips button[aria-pressed="true"]{background:var(--ok);color:var(--on);border-color:var(--ok)}
+textarea{width:100%;min-height:56px;border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--bg);color:var(--ink);font:inherit;font-size:.9rem;resize:vertical}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.foot{display:flex;gap:8px;margin-top:16px}
+.foot button{flex:1;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:10px;font:inherit;cursor:pointer}
+.note{color:var(--mute);font-size:.85rem;margin-top:14px}
+</style>
+</head>
+<body>
+<main>
+<h1>Level up: 56 daily missions</h1>
+<p class="sub">One small mission a day. You level up by doing it, not by feeling calm.</p>
+
+<section class="meter" aria-live="polite">
+  <div class="lvl"><b id="lv">0</b><span>/ 50 levels in this plan</span></div>
+  <div class="bar"><i id="pb"></i></div>
+  <div class="row"><span class="title" id="ttl">Safety</span><span id="pts">0 / 840 points</span></div>
+  <div class="row" style="margin-top:4px"><span id="dn">0 / 56 missions done</span><span id="nx"></span></div>
+</section>
+
+<nav class="weeks" id="weeks" aria-label="Weeks"></nav>
+<div class="goal" id="goal"></div>
+<div id="days"></div>
+
+<div class="foot">
+  <button id="rs">Reset everything</button>
+</div>
+<p class="note">Points per day: mission 8, wrote my end result 4, walk or good sleep 3 (15 total). A bad day never removes points. Everything stays on this device only.</p>
+</main>
+<script>
+const W=[
+{t:"Week 1: Safety",g:"Notice your fear and greet one person a day.",r:"You can say salam and notice where your attention goes.",d:[
+"Greet one person: “salam, labas?” and stop there.",
+"Greet one person. Notice if your attention is on your face or on their words.",
+"Write about your last hard conversation: what you feared, what you did to cope, what really happened.",
+"Greet two different people.",
+"Say thank you to a cashier and look at them for 2 seconds.",
+"Record yourself speaking for 1 minute. Watch it once.",
+"Review the week: what stayed the same, what surprised you."]},
+{t:"Week 2: Tiny contact",g:"Three short exchanges a day, no more.",r:"Short contact feels less scary than before.",d:[
+"Have 3 short exchanges (shop, neighbour, mosque).",
+"Ask a shopkeeper one question (price or availability).",
+"Greet first at the mosque or in your street.",
+"In one chat, listen only to their words, not to their face.",
+"Drop one safety habit in one chat (no rehearsing sentences).",
+"Have 3 short exchanges again.",
+"Review the week. Rate your anxiety 0 to 100 for the hardest moment."]},
+{t:"Week 3: Open questions",g:"Ask a question, listen, follow up.",r:"You can keep a 2-minute chat going.",d:[
+"Ask “kifach dwz nhar?” and add one follow-up question.",
+"Pause 3 seconds before answering once. Note their reaction.",
+"Chat 2 minutes with a neighbour.",
+"If you get stuck, say “smeh li, tlef liya lhedra” and carry on.",
+"Hold eye contact for 2 seconds in one chat.",
+"Experiment: write what you predict will happen, then what really happened.",
+"Review the week and your notes."]},
+{t:"Week 4: Listening",g:"Show you heard the other person.",r:"You can chat 3 minutes without leaving early.",d:[
+"Have a 3-minute chat with a follow-up question.",
+"Summarise once: “ya3ni knti...”",
+"Ask someone about their work.",
+"Stay for the whole chat. Do not leave early.",
+"Record yourself for 2 minutes. Compare with Day 6 of week 1.",
+"Chat with someone you already know.",
+"Review the week. Rate anxiety 0 to 100 again."]},
+{t:"Week 5: Sharing",g:"Share small things so the chat goes both ways.",r:"You can share one personal detail comfortably.",d:[
+"Share one small personal detail (a hobby, a place).",
+"Chat 5 minutes with someone you know.",
+"Experiment: pause 3 seconds again and watch what happens.",
+"Ask someone for small advice or help.",
+"Message an old acquaintance: “labas, kifach dayr?”",
+"Join one group activity (prayer, sport, class).",
+"Review the week."]},
+{t:"Week 6: Groups",g:"Take part when more than one person is there.",r:"You can speak up in a small group.",d:[
+"Reply to a message with a question back.",
+"In a group, say one sentence.",
+"Give one sincere compliment.",
+"End a chat politely: “ntla9awha mn b3d”.",
+"Call or visit an acquaintance.",
+"In a group, ask one question.",
+"Review the week."]},
+{t:"Week 7: Voice",g:"Tell a short story and disagree kindly.",r:"You can tell a 30-second story and state an opinion.",d:[
+"Tell a 30-second story about your day.",
+"Disagree politely once: “ana kan chof chi 7aja khra...”",
+"Start a conversation with someone new.",
+"Practise one interview question with Claude.",
+"Read 10 pages of Carnegie and use one idea.",
+"Go to one group or event.",
+"Review the week."]},
+{t:"Week 8: Stretch",g:"Do the harder things you avoided.",r:"You reached level 50: ready for the Connection phase.",d:[
+"Do a full mock interview with Claude.",
+"Start a chat with a stranger.",
+"Spot one example of reciprocity (Cialdini) in daily life.",
+"Join a 10-minute group conversation.",
+"Invite someone for tea.",
+"Record 3 minutes. Compare with your first video.",
+"Final review: what changed, and your goals for the next 8 weeks."]}];
+const TITLES=[[0,"Safety"],[5,"Tiny contact"],[12,"Real conversation"],[25,"Connection (next phase)"],[50,"Plan complete"]];
+const TOT=56*15;
+let S={};
+try{S=JSON.parse(localStorage.getItem("lvl")||"{}")}catch(e){S={}}
+let wk=0;
+try{wk=+localStorage.getItem("lvlwk")||0}catch(e){}
+function save(){try{localStorage.setItem("lvl",JSON.stringify(S));localStorage.setItem("lvlwk",wk)}catch(e){}}
+function pts(x){return x?(x.m?8:0)+(x.n?4:0)+(x.w?3:0):0}
+function total(){let p=0,m=0;for(let i=0;i<56;i++){p+=pts(S[i]);if(S[i]&&S[i].m)m++}return{p,m}}
+function head(){
+ const{p,m}=total(),lv=Math.round(p/TOT*50);
+ document.getElementById("lv").textContent=lv;
+ document.getElementById("pb").style.width=(p/TOT*100)+"%";
+ document.getElementById("pts").textContent=p+" / "+TOT+" points";
+ document.getElementById("dn").textContent=m+" / 56 missions done";
+ let t=TITLES[0][1];for(const[a,b]of TITLES)if(lv>=a)t=b;
+ document.getElementById("ttl").textContent=t;
+ const nx=TITLES.find(x=>x[0]>lv);
+ document.getElementById("nx").textContent=nx?"Next: level "+nx[0]:"";
+}
+function nav(){
+ const n=document.getElementById("weeks");n.innerHTML="";
+ W.forEach((w,i)=>{const b=document.createElement("button");b.textContent="Week "+(i+1);b.setAttribute("aria-pressed",i===wk);b.onclick=()=>{wk=i;save();draw()};n.appendChild(b)});
+}
+function esc(s){return s.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]))}
+function draw(){
+ nav();head();
+ const w=W[wk];
+ document.getElementById("goal").innerHTML="<b>"+esc(w.t)+"</b><br>Goal: "+esc(w.g)+"<small>End result: "+esc(w.r)+"</small>";
+ const box=document.getElementById("days");box.innerHTML="";
+ w.d.forEach((txt,j)=>{
+  const i=wk*7+j,x=S[i]||{};
+  const el=document.createElement("section");el.className="day"+(pts(x)===15?" full":"");
+  el.innerHTML='<h2><span>Day '+(i+1)+'</span><em>'+pts(x)+' / 15</em></h2>'+
+  '<label class="c"><input type="checkbox" data-k="m"'+(x.m?" checked":"")+'><span class="m">'+esc(txt)+'</span></label>'+
+  '<label class="c"><input type="checkbox" data-k="n"'+(x.n?" checked":"")+'><span>I wrote my end result</span></label>'+
+  '<label class="c"><input type="checkbox" data-k="w"'+(x.w?" checked":"")+'><span>I walked or slept well</span></label>'+
+  '<div class="chips" role="group" aria-label="End result">'+[["h","Hard"],["o","OK"],["g","Good"]].map(a=>'<button data-r="'+a[0]+'" aria-pressed="'+(x.r===a[0])+'">'+a[1]+'</button>').join("")+'</div>'+
+  '<textarea placeholder="End result: what happened, how anxious were you (0 to 100)?">'+esc(x.t||"")+'</textarea>';
+  el.querySelectorAll("input").forEach(c=>c.onchange=()=>{S[i]=S[i]||{};S[i][c.dataset.k]=c.checked?1:0;save();draw()});
+  el.querySelectorAll(".chips button").forEach(b=>b.onclick=()=>{S[i]=S[i]||{};S[i].r=S[i].r===b.dataset.r?"":b.dataset.r;save();draw()});
+  el.querySelector("textarea").oninput=e=>{S[i]=S[i]||{};S[i].t=e.target.value;save()};
+  box.appendChild(el);
+ });
+}
+document.getElementById("rs").onclick=function(){
+ if(this.dataset.s){S={};wk=0;save();delete this.dataset.s;this.textContent="Reset everything";draw()}
+ else{this.dataset.s=1;this.textContent="Tap again to erase all progress"}
+};
+draw();
+</script>
+</body>
+</html>
